@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  Blocks,
   Calendar,
   Check,
   Copy,
@@ -10,13 +11,25 @@ import {
   Server,
   Upload,
 } from "lucide-react";
-import { api, type AdminSettings, type BandImportResult } from "../api/client";
+import {
+  api,
+  type AdminSettings,
+  type BandImportResult,
+  type BandModuleInfo,
+} from "../api/client";
 import { useApp } from "../context/AppContext";
+import { MODULE_BY_KEY, type ModuleKey } from "../modules/registry";
 
 export const SettingsPage: React.FC = () => {
   const { activeBand, user, refreshSession } = useApp();
   const [copiedIcal, setCopiedIcal] = useState(false);
   const [exporting, setExporting] = useState(false);
+
+  // Band Optional Modules state
+  const [bandModules, setBandModules] = useState<BandModuleInfo[]>([]);
+  const [togglingModule, setTogglingModule] = useState<string | null>(null);
+  const [moduleMsg, setModuleMsg] = useState<string | null>(null);
+  const [moduleErr, setModuleErr] = useState<string | null>(null);
 
   // Band JSON Import state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -41,6 +54,22 @@ export const SettingsPage: React.FC = () => {
   const [smtpFrom, setSmtpFrom] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!activeBand?.id) return;
+    let cancelled = false;
+    api
+      .listBandModules(activeBand.id)
+      .then((mods) => {
+        if (!cancelled) setBandModules(mods);
+      })
+      .catch(() => {
+        // Ignore if modules list cannot be fetched
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBand?.id]);
 
   useEffect(() => {
     if (user?.is_instance_admin) {
@@ -74,6 +103,34 @@ export const SettingsPage: React.FC = () => {
       return;
     await api.rotateIcalToken(activeBand.id);
     await refreshSession();
+  };
+
+  const handleToggleModule = async (mod: BandModuleInfo) => {
+    if (!mod.available) return;
+    setTogglingModule(mod.key);
+    setModuleMsg(null);
+    setModuleErr(null);
+    try {
+      const nextEnabled = !mod.enabled;
+      const updatedBand = await api.updateBandModules(activeBand.id, {
+        [mod.key]: nextEnabled,
+      });
+      setBandModules((prev) =>
+        prev.map((m) =>
+          m.key === mod.key
+            ? { ...m, enabled: Boolean(updatedBand.enabled_modules?.[m.key]) }
+            : m,
+        ),
+      );
+      await refreshSession();
+      setModuleMsg(
+        `${mod.name} ${nextEnabled ? "enabled" : "disabled"} for ${activeBand.name}.`,
+      );
+    } catch (e: any) {
+      setModuleErr(e.message || "Failed to update module setting.");
+    } finally {
+      setTogglingModule(null);
+    }
   };
 
   const handleExportJson = async () => {
@@ -255,6 +312,105 @@ export const SettingsPage: React.FC = () => {
           </button>
         </div>
       </section>
+
+      {/* 1b. Optional Band Modules (Band Admins Only) */}
+      {activeBand.my_role === "admin" && (
+        <section className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 space-y-4">
+          <div>
+            <h2 className="font-bold text-base flex items-center gap-2">
+              <Blocks className="w-4 h-4 text-amber-400" /> Optional Band Modules
+            </h2>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Enable or disable optional features for {activeBand.name}.
+              Disabling a module hides its navigation and blocks its API
+              endpoints without deleting any saved data.
+            </p>
+          </div>
+
+          {moduleMsg && (
+            <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs rounded-lg">
+              {moduleMsg}
+            </div>
+          )}
+          {moduleErr && (
+            <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-300 text-xs rounded-lg">
+              {moduleErr}
+            </div>
+          )}
+
+          <div className="divide-y divide-zinc-800 border border-zinc-800 rounded-lg overflow-hidden">
+            {bandModules.map((mod) => {
+              const regEntry = MODULE_BY_KEY[mod.key as ModuleKey];
+              const Icon = regEntry?.icon || Blocks;
+              const isBusy = togglingModule === mod.key;
+              return (
+                <div
+                  key={mod.key}
+                  className="p-4 bg-zinc-950/60 flex items-center justify-between gap-4"
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 shrink-0 mt-0.5">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-zinc-100">
+                          {mod.name}
+                        </span>
+                        {!mod.available ? (
+                          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
+                            Coming Soon • {mod.planned_version}
+                          </span>
+                        ) : mod.enabled ? (
+                          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            Enabled
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">
+                            Disabled
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-zinc-400 mt-1">
+                        {mod.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={mod.enabled}
+                    aria-label={`Toggle ${mod.name}`}
+                    disabled={!mod.available || isBusy}
+                    onClick={() => handleToggleModule(mod)}
+                    title={
+                      !mod.available
+                        ? `Planned for ${mod.planned_version}`
+                        : mod.enabled
+                          ? `Disable ${mod.name}`
+                          : `Enable ${mod.name}`
+                    }
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
+                      !mod.available
+                        ? "bg-zinc-800/70 border-zinc-700 opacity-50 cursor-not-allowed"
+                        : mod.enabled
+                          ? "bg-amber-500 border-amber-400 cursor-pointer"
+                          : "bg-zinc-800 border-zinc-700 hover:border-zinc-600 cursor-pointer"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                        mod.enabled ? "translate-x-5" : "translate-x-1"
+                      }`}
+                    />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* 2. One-Click JSON Backup Export */}
       <section className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">

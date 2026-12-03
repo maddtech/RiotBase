@@ -8,9 +8,11 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    JSON,
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -63,6 +65,9 @@ class Band(Base):
     default_timezone: Mapped[str] = mapped_column(String(64), default="America/New_York", nullable=False)
     ical_token: Mapped[str] = mapped_column(
         String(64), unique=True, default=lambda: secrets.token_urlsafe(32), nullable=False
+    )
+    enabled_modules: Mapped[dict[str, bool]] = mapped_column(
+        JSON, default=dict, server_default=text("'{}'"), nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 

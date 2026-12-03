@@ -1,5 +1,8 @@
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field
+from typing import Any
+from pydantic import BaseModel, EmailStr, Field, field_validator
+
+from app.modules import normalize_enabled_modules
 
 
 class SystemStatusOut(BaseModel):
@@ -62,9 +65,28 @@ class BandOut(BaseModel):
     home_state: str | None
     default_timezone: str
     ical_token: str
+    enabled_modules: dict[str, bool] = Field(default_factory=dict)
     my_role: str | None = None
 
     model_config = {"from_attributes": True}
+
+    @field_validator("enabled_modules", mode="before")
+    @classmethod
+    def ensure_normalized_modules(cls, v: Any) -> dict[str, bool]:
+        return normalize_enabled_modules(v)
+
+
+class ModuleCatalogItemOut(BaseModel):
+    key: str
+    name: str
+    description: str
+    planned_version: str
+    available: bool
+    enabled: bool
+
+
+class BandModulesUpdate(BaseModel):
+    enabled_modules: dict[str, bool]
 
 
 class BandMemberOut(BaseModel):

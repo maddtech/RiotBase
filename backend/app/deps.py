@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Band, BandMember, InstanceSettings, User
+from app.modules import is_module_enabled
 from app.security import decode_access_token
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -78,3 +79,24 @@ def get_band_or_404(band_id: str = Path(...), db: Session = Depends(get_db)) -> 
     if not band:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Band not found")
     return band
+
+
+def require_module(module_key: str):
+    """
+    FastAPI dependency guard for optional band modules.
+    Verifies the caller belongs to the band (404 otherwise) and that the requested
+    module is enabled for that band (403 Forbidden if disabled, non-destructive).
+    """
+
+    def _guard(
+        membership: BandMember = Depends(require_band_member),
+        band: Band = Depends(get_band_or_404),
+    ) -> Band:
+        if not is_module_enabled(band, module_key):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Module '{module_key}' is disabled for this band. Enable it in Sync & Settings.",
+            )
+        return band
+
+    return _guard

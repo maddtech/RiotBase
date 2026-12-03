@@ -10,15 +10,18 @@ from app.deps import (
     require_band_member,
 )
 from app.models import Band, BandInvite, BandMember, PasswordResetToken, User
+from app.modules import MODULE_BY_KEY, MODULE_CATALOG, normalize_enabled_modules
 from app.routers.auth import slugify_band
 from app.schemas.auth_bands import (
     BandCreate,
     BandMemberOut,
+    BandModulesUpdate,
     BandOut,
     InviteCreate,
     InviteOut,
     InvitePreviewOut,
     MemberRoleUpdate,
+    ModuleCatalogItemOut,
 )
 from app.security import generate_one_time_token, is_expired
 
@@ -82,6 +85,58 @@ def get_band(
     membership: BandMember = Depends(require_band_member),
     band: Band = Depends(get_band_or_404),
 ):
+    out = BandOut.model_validate(band)
+    out.my_role = membership.role
+    return out
+
+
+@router.get("/bands/{band_id}/modules", response_model=list[ModuleCatalogItemOut])
+def list_band_modules(
+    membership: BandMember = Depends(require_band_member),
+    band: Band = Depends(get_band_or_404),
+):
+    enabled_map = normalize_enabled_modules(band.enabled_modules)
+    return [
+        ModuleCatalogItemOut(
+            key=m.key,
+            name=m.name,
+            description=m.description,
+            planned_version=m.planned_version,
+            available=m.available,
+            enabled=bool(enabled_map.get(m.key, False)),
+        )
+        for m in MODULE_CATALOG
+    ]
+
+
+@router.patch("/bands/{band_id}/modules", response_model=BandOut)
+def update_band_modules(
+    payload: BandModulesUpdate,
+    membership: BandMember = Depends(require_band_admin),
+    band: Band = Depends(get_band_or_404),
+    db: Session = Depends(get_db),
+):
+    merged = normalize_enabled_modules(band.enabled_modules)
+
+    for key, requested_state in payload.enabled_modules.items():
+        mod_def = MODULE_BY_KEY.get(key)
+        if not mod_def:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Unknown module key: '{key}'",
+            )
+        if requested_state and not mod_def.available:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Module '{mod_def.name}' is not available yet (planned for {mod_def.planned_version}).",
+            )
+        merged[key] = bool(requested_state)
+
+    # Assign a fresh dict so SQLAlchemy tracks the JSON column mutation reliably
+    band.enabled_modules = dict(merged)
+    db.commit()
+    db.refresh(band)
+
     out = BandOut.model_validate(band)
     out.my_role = membership.role
     return out

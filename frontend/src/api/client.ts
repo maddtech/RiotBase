@@ -27,7 +27,17 @@ export interface Band {
   home_state: string | null;
   default_timezone: string;
   ical_token: string;
+  enabled_modules: Record<string, boolean>;
   my_role: "admin" | "member";
+}
+
+export interface BandModuleInfo {
+  key: string;
+  name: string;
+  description: string;
+  planned_version: string;
+  available: boolean;
+  enabled: boolean;
 }
 
 export interface BandMember {
@@ -301,6 +311,18 @@ export const api = {
     default_timezone: string;
     instrument_role?: string;
   }) => request<Band>("/bands", { method: "POST", body: JSON.stringify(data) }),
+
+  listBandModules: (bandId: string) =>
+    request<BandModuleInfo[]>(`/bands/${bandId}/modules`),
+
+  updateBandModules: (
+    bandId: string,
+    enabled_modules: Record<string, boolean>,
+  ) =>
+    request<Band>(`/bands/${bandId}/modules`, {
+      method: "PATCH",
+      body: JSON.stringify({ enabled_modules }),
+    }),
 
   listMembers: (bandId: string) => request<BandMember[]>(`/bands/${bandId}/members`),
 

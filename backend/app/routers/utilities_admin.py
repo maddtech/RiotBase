@@ -33,6 +33,7 @@ from app.models import (
     User,
     Venue,
 )
+from app.modules import MODULE_BY_KEY, normalize_enabled_modules
 from app.security import generate_one_time_token
 from app.services.mailer import get_smtp_config, send_email_if_configured
 
@@ -151,6 +152,7 @@ def export_band_backup(
             "home_city": band.home_city,
             "home_state": band.home_state,
             "default_timezone": band.default_timezone,
+            "enabled_modules": normalize_enabled_modules(band.enabled_modules),
         },
         "songs": [
             {
@@ -359,6 +361,14 @@ def import_band_backup(
                             detail=f"Invalid band default_timezone: {tz_candidate}",
                         )
                     band.default_timezone = tz_candidate
+            if "enabled_modules" in band_data:
+                incoming_mods = normalize_enabled_modules(band_data.get("enabled_modules"))
+                merged_mods = normalize_enabled_modules(band.enabled_modules)
+                for key, enabled in incoming_mods.items():
+                    mod_def = MODULE_BY_KEY.get(key)
+                    if mod_def and (not enabled or mod_def.available):
+                        merged_mods[key] = enabled
+                band.enabled_modules = dict(merged_mods)
 
         # Wipe existing band-scoped records in replace mode
         if payload.mode == "replace":

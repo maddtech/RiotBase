@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import {
   BrowserRouter,
   Navigate,
@@ -24,6 +24,12 @@ import {
 } from "lucide-react";
 import { AppProvider, useApp } from "./context/AppContext";
 import { BandSwitcher } from "./components/BandSwitcher";
+import {
+  getEnabledModules,
+  isModuleEnabled,
+  MODULE_REGISTRY,
+  type ModuleKey,
+} from "./modules/registry";
 import { SetupWizard } from "./pages/SetupWizard";
 import { LoginPage } from "./pages/LoginPage";
 import { JoinInvitePage } from "./pages/JoinInvitePage";
@@ -134,6 +140,11 @@ const ProtectedShell: React.FC = () => {
   }
 
   const quickNavItems = NAV_ITEMS.filter((item) => item.quickNav);
+  const enabledModules = getEnabledModules(activeBand);
+  const currentPageLabel =
+    NAV_ITEMS.find((i) => location.pathname.startsWith(i.to))?.label ||
+    MODULE_REGISTRY.find((m) => location.pathname.startsWith(m.to))?.name ||
+    "Band Manager";
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col md:flex-row">
@@ -153,8 +164,7 @@ const ProtectedShell: React.FC = () => {
             {activeBand?.name || "RiotBase"}
           </div>
           <div className="text-[11px] text-zinc-400 truncate">
-            {NAV_ITEMS.find((i) => location.pathname.startsWith(i.to))?.label ||
-              "Band Manager"}
+            {currentPageLabel}
           </div>
         </div>
 
@@ -221,6 +231,41 @@ const ProtectedShell: React.FC = () => {
                     </NavLink>
                   );
                 })}
+
+                {enabledModules.length > 0 && (
+                  <div className="pt-3 mt-3 border-t border-zinc-800 space-y-1">
+                    <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                      Modules
+                    </div>
+                    {enabledModules.map((mod) => {
+                      const Icon = mod.icon;
+                      return (
+                        <NavLink
+                          key={mod.key}
+                          to={mod.to}
+                          className={({ isActive }) =>
+                            `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                              isActive
+                                ? "bg-amber-500/15 text-amber-300 font-medium"
+                                : "text-zinc-300 hover:bg-zinc-800"
+                            }`
+                          }
+                        >
+                          {({ isActive }) => (
+                            <>
+                              <Icon
+                                className={`w-4 h-4 shrink-0 ${
+                                  isActive ? "text-amber-400" : "text-zinc-400"
+                                }`}
+                              />
+                              <span className="truncate">{mod.shortLabel}</span>
+                            </>
+                          )}
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+                )}
               </nav>
             </div>
 
@@ -303,6 +348,50 @@ const ProtectedShell: React.FC = () => {
                 </NavLink>
               );
             })}
+
+            {enabledModules.length > 0 && (
+              <div className="pt-3 mt-3 border-t border-zinc-800 space-y-1">
+                {!collapsed && (
+                  <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                    Modules
+                  </div>
+                )}
+                {enabledModules.map((mod) => {
+                  const Icon = mod.icon;
+                  return (
+                    <NavLink
+                      key={mod.key}
+                      to={mod.to}
+                      title={collapsed ? mod.name : undefined}
+                      className={({ isActive }) =>
+                        `flex items-center rounded-lg transition-colors ${
+                          collapsed
+                            ? "justify-center p-2.5"
+                            : "gap-2.5 px-3 py-2"
+                        } ${
+                          isActive
+                            ? "bg-amber-500/15 text-amber-300 font-medium"
+                            : "text-zinc-300 hover:bg-zinc-800"
+                        }`
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <Icon
+                            className={`w-4 h-4 shrink-0 ${
+                              isActive ? "text-amber-400" : "text-zinc-400"
+                            }`}
+                          />
+                          {!collapsed && (
+                            <span className="truncate">{mod.shortLabel}</span>
+                          )}
+                        </>
+                      )}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            )}
           </nav>
         </div>
 
@@ -368,6 +457,25 @@ const SetupGuard: React.FC = () => {
   return <SetupWizard />;
 };
 
+const ModuleRouteGuard: React.FC<{
+  moduleKey: ModuleKey;
+  children: React.ReactNode;
+}> = ({ moduleKey, children }) => {
+  const { activeBand } = useApp();
+  if (!isModuleEnabled(activeBand, moduleKey)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return (
+    <Suspense
+      fallback={
+        <div className="text-sm text-zinc-400 py-8">Loading module...</div>
+      }
+    >
+      {children}
+    </Suspense>
+  );
+};
+
 export default function App() {
   return (
     <AppProvider>
@@ -388,6 +496,22 @@ export default function App() {
             <Route path="/songs" element={<SongsPage />} />
             <Route path="/setlists" element={<SetlistsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            {MODULE_REGISTRY.filter((m) => m.available && m.component).map(
+              (mod) => {
+                const ModuleComponent = mod.component!;
+                return (
+                  <Route
+                    key={mod.key}
+                    path={mod.to}
+                    element={
+                      <ModuleRouteGuard moduleKey={mod.key}>
+                        <ModuleComponent />
+                      </ModuleRouteGuard>
+                    }
+                  />
+                );
+              },
+            )}
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
         </Routes>
