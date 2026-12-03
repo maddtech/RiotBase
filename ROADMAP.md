@@ -19,19 +19,19 @@ All releases preserve backward compatibility with existing SQLite (`/data/app.db
 - JSON backup import endpoint (`POST /api/v1/bands/{band_id}/import`) with Merge/Upsert and Replace modes
 - Pre-import JSON file parser and record-count preview UI in Settings
 
+### v1.1.0 — Core UX Polish & Module Foundation
+- **Responsive Navigation:** Collapsible desktop sidebar, mobile slide-out drawer, and fixed 4-tab mobile quick-nav bar
+- **Event Flyer Attachments:** Upload, preview, and download show flyers (`JPG`, `PNG`, `WebP`) with Pillow validation/sanitization on Event records, persisted in `/data/uploads/flyers/{band_id}/` and referenced in JSON backups
+- **Band Module Toggle Framework:**
+  - `enabled_modules` JSON column on `Band` with Band Admin toggle controls in **Settings** (`PATCH /api/v1/bands/{band_id}/modules`)
+  - `require_module("<key>")` FastAPI dependency guard and React `MODULE_REGISTRY` lazy-loaded navigation
+  - Non-destructive toggles: disabling a module hides UI routes and blocks API endpoints without deleting underlying database rows
+
 ---
 
 ## Planned Milestones
 
-### v1.1.0 — Core UX Polish & Module Foundation *(Next)*
-Establishes the plugin-style module toggle system alongside high-value gig preparation enhancements:
-- **Event Flyer Attachments:** Upload, preview, and download show flyers (`JPG`, `PNG`, `WebP`) on Event records, persisted in `/data/uploads/flyers/{band_id}/` and referenced in JSON backups.
-- **Band Module Toggle Framework:**
-  - `enabled_modules` JSON column on `Band` with Band Admin toggle controls in **Settings** (`PATCH /api/v1/bands/{band_id}/modules`).
-  - `require_module("<key>")` FastAPI dependency guard and React `MODULE_REGISTRY` lazy-loaded navigation.
-  - Non-destructive toggles: disabling a module hides UI routes and blocks API endpoints without deleting underlying database rows.
-
-### v1.2.0 — Module 1: Band Fund & Member Reimbursement Ledger
+### v1.2.0 — Module 1: Band Fund & Member Reimbursement Ledger *(Next)*
 Optional financial tracking (`ledger` module) isolated under `app/modules/ledger/`:
 - **Shared Band Fund Ledger:** Track door guarantees, merch cuts, rehearsal space rent, promo costs, and member cash contributions using integer-cent precision.
 - **Out-of-Pocket Member Reimbursements:** Log expenses paid personally by bandmates, calculate per-member owed balances automatically, and record "Settle Up / Reimburse" payouts.

@@ -1,4 +1,4 @@
-# RiotBase: Band Manager (v1.0.0)
+# RiotBase: Band Manager (v1.1.0)
 
 A self-hosted, single-container band management web application built for DIY bands. Manage gigs, rehearsals, member availability blackouts, songs, setlists, venue notes, and outbound calendar feeds without relying on third-party SaaS platforms.
 
@@ -7,12 +7,12 @@ A self-hosted, single-container band management web application built for DIY ba
 ## Features
 
 - **Multi-Band & Role-Based Access:** Instance-based multi-tenancy with `Admin` and `Member` roles, invite link onboarding, and one-time password reset tokens.
-- **Timezone-Aware Gig & Rehearsal Calendar:** Automatically detects venue timezones and displays both venue local time and your personal local time, complete with load-in/soundcheck schedules and inline setlist assignment.
+- **Timezone-Aware Gig & Rehearsal Calendar:** Automatically detects venue timezones and displays both venue local time and your personal local time, complete with load-in/soundcheck schedules, inline setlist assignment, and show flyer/poster attachments (`JPG`, `PNG`, `WebP`).
 - **Member Availability & Blackout Tracking:** Bandmates can block out unavailable dates, triggering automatic conflict alerts on overlapping gigs or rehearsals.
 - **Local-First Venue Directory:** Cascading venue search (Local DB -> MusicBrainz / OpenStreetMap -> optional Google Places BYOK) with private band-only notes for booking contacts, load-in logistics, and payout details.
 - **Song Repository & Setlist Builder:** Track originals and covers (BPM, key, tuning, duration, status, lyrics/notes) and assemble ordered setlists with live runtime calculation.
 - **Outbound iCal Subscription Feed (`.ics`):** Private, rotatable token-authenticated calendar feeds compatible with Apple Calendar, Google Calendar, and Outlook.
-- **Portability & Optional BYOK Integrations:** One-click JSON data export, zero-dependency SQLite WAL storage out of the box (with optional PostgreSQL support), and optional SMTP configuration for email reminders and self-service password resets.
+- **Portability & Optional BYOK Integrations:** One-click JSON data export & import (Merge or Replace), optional per-band module toggles, zero-dependency SQLite WAL storage out of the box (with optional PostgreSQL support), and optional SMTP configuration for email reminders and self-service password resets.
 
 ---
 
@@ -86,7 +86,7 @@ apt update && apt upgrade -y
 apt install -y git curl ca-certificates sqlite3
 curl -fsSL https://get.docker.com | sh
 
-git clone --branch v1.0.0 https://github.com/maddtech/RiotBase.git /opt/riotbase
+git clone --branch v1.1.0 https://github.com/maddtech/RiotBase.git /opt/riotbase
 cd /opt/riotbase
 
 cat <<EOF > .env
