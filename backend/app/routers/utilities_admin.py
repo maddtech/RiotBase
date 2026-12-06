@@ -34,6 +34,11 @@ from app.models import (
     Venue,
 )
 from app.modules import MODULE_BY_KEY, normalize_enabled_modules
+from app.modules.ledger.backup import (
+    export_band_ledger_entries,
+    import_band_ledger_entries,
+    wipe_band_ledger_entries,
+)
 from app.security import generate_one_time_token
 from app.services.mailer import get_smtp_config, send_email_if_configured
 
@@ -238,6 +243,7 @@ def export_band_backup(
             }
             for b in blackouts
         ],
+        "ledger_entries": export_band_ledger_entries(db, band.id),
     }
     return payload
 
@@ -328,11 +334,11 @@ def import_band_backup(
     db: Session = Depends(get_db),
 ):
     data = payload.data
-    sections = ("songs", "setlists", "venues", "events", "blackouts")
+    sections = ("songs", "setlists", "venues", "events", "blackouts", "ledger_entries")
     if not any(isinstance(data.get(sec), list) for sec in sections):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Backup payload must include at least one list section (songs, setlists, venues, events, or blackouts).",
+            detail="Backup payload must include at least one list section (songs, setlists, venues, events, blackouts, or ledger_entries).",
         )
     for sec in sections:
         val = data.get(sec)
@@ -372,6 +378,7 @@ def import_band_backup(
 
         # Wipe existing band-scoped records in replace mode
         if payload.mode == "replace":
+            wipe_band_ledger_entries(db, band.id)
             db.query(Event).filter(Event.band_id == band.id).delete(synchronize_session=False)
             setlist_ids = [
                 sl_id for (sl_id,) in db.query(Setlist.id).filter(Setlist.band_id == band.id).all()
@@ -617,6 +624,7 @@ def import_band_backup(
         valid_band_setlist_ids = set(setlists_by_id.keys())
 
         # 4. Events
+        event_id_map: dict[str, str] = {}
         allocated_event_ids: set[str] = set()
         events_count = 0
 
@@ -724,7 +732,11 @@ def import_band_backup(
                 events_by_id[event.id] = event
 
             events_by_key[ev_key] = event
+            if incoming_id:
+                event_id_map[incoming_id] = event.id
             events_count += 1
+
+        valid_band_event_ids = set(events_by_id.keys())
 
         # 5. Member Blackouts (skip any blackout whose user_id is not a member of this band)
         band_member_user_ids = {
@@ -780,6 +792,17 @@ def import_band_backup(
             blackouts_by_key[b_key] = blackout
             blackouts_count += 1
 
+        # 6. Optional Ledger Entries (preserved regardless of whether the ledger module is toggled on)
+        ledger_entries_count = import_band_ledger_entries(
+            db=db,
+            band=band,
+            raw_entries=data.get("ledger_entries") or [],
+            mode=payload.mode,
+            event_id_map=event_id_map,
+            valid_band_event_ids=valid_band_event_ids,
+            band_member_user_ids=band_member_user_ids,
+        )
+
         db.commit()
     except HTTPException:
         db.rollback()
@@ -801,6 +824,7 @@ def import_band_backup(
             "events": events_count,
             "blackouts": blackouts_count,
             "skipped_blackouts": skipped_blackouts,
+            "ledger_entries": ledger_entries_count,
         },
     }
 

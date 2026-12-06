@@ -16,9 +16,9 @@ MODULE_CATALOG: tuple[ModuleDefinition, ...] = (
     ModuleDefinition(
         key="ledger",
         name="Band Fund & Reimbursements",
-        description="Track shared band income, expenses, and member out-of-pocket reimbursements with integer-cent precision.",
+        description="Track shared band income, expenses, member contributions, expense submissions, and reimbursements with integer-cent precision.",
         planned_version="v1.2.0",
-        available=False,
+        available=True,
     ),
     ModuleDefinition(
         key="merch",

@@ -175,6 +175,7 @@ export interface BandImportResult {
     events: number;
     blackouts: number;
     skipped_blackouts: number;
+    ledger_entries?: number;
   };
 }
 

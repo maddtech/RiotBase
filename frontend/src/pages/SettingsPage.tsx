@@ -177,10 +177,11 @@ export const SettingsPage: React.FC = () => {
         "venues",
         "events",
         "blackouts",
+        "ledger_entries",
       ].some((k) => Array.isArray(parsed[k]));
       if (!hasKnownSection) {
         throw new Error(
-          "File does not contain valid RiotBase backup sections (songs, setlists, venues, events, or blackouts).",
+          "File does not contain valid RiotBase backup sections (songs, setlists, venues, events, blackouts, or ledger_entries).",
         );
       }
       setImportRaw(parsed);
@@ -479,6 +480,8 @@ export const SettingsPage: React.FC = () => {
                 {importResult.counts.venues} venues,{" "}
                 {importResult.counts.events} events,{" "}
                 {importResult.counts.blackouts} blackouts
+                {typeof importResult.counts.ledger_entries === "number" &&
+                  `, ${importResult.counts.ledger_entries} ledger entries`}
                 {importResult.counts.skipped_blackouts > 0 &&
                   ` (${importResult.counts.skipped_blackouts} blackouts skipped — user not in band)`}
               </div>
@@ -513,7 +516,7 @@ export const SettingsPage: React.FC = () => {
               </div>
 
               {/* Record Count Preview Pills */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+              <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center">
                 {[
                   { label: "Songs", count: importRaw.songs?.length ?? 0 },
                   { label: "Setlists", count: importRaw.setlists?.length ?? 0 },
@@ -522,6 +525,10 @@ export const SettingsPage: React.FC = () => {
                   {
                     label: "Blackouts",
                     count: importRaw.blackouts?.length ?? 0,
+                  },
+                  {
+                    label: "Ledger",
+                    count: importRaw.ledger_entries?.length ?? 0,
                   },
                 ].map((stat) => (
                   <div

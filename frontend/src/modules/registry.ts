@@ -1,4 +1,4 @@
-import type React from "react";
+import React from "react";
 import { BookUser, Compass, ShoppingBag, Wallet } from "lucide-react";
 import type { Band } from "../api/client";
 
@@ -32,11 +32,12 @@ export const MODULE_REGISTRY: BandModuleDefinition[] = [
     name: "Band Fund & Reimbursements",
     shortLabel: "Ledger",
     description:
-      "Track shared band income, expenses, and member out-of-pocket reimbursements with integer-cent precision.",
+      "Track shared band income, expenses, member contributions, expense submissions, and reimbursements with integer-cent precision.",
     to: "/ledger",
     plannedVersion: "v1.2.0",
-    available: false,
+    available: true,
     icon: Wallet,
+    component: React.lazy(() => import("./ledger/LedgerPage")),
   },
   {
     key: "merch",
