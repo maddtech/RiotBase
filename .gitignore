@@ -11,4 +11,5 @@ data/
 !.env.example
 frontend/node_modules/
 frontend/dist/
+band_manager.code-workspace
 "@ | Set-Content .gitignore

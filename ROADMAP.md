@@ -29,26 +29,31 @@ All releases preserve backward compatibility with existing SQLite (`/data/app.db
 
 ---
 
+## In Progress (`feature/band-ledger`)
+
+### v1.2.0 — Module 1: Band Fund & Member Reimbursement Ledger *(Implemented — Ready for Merge)*
+Optional financial tracking (`ledger` module) isolated under `app/modules/ledger/` and `frontend/src/modules/ledger/`:
+- **Shared Band Fund Ledger:** Track band income (door guarantees, merch cuts, tips), direct band fund expenses (rehearsal space rent, promo costs), member cash contributions, and category budget breakdowns using integer-cent precision, with searchable/filterable entries and CSV export.
+- **Member Expense Submissions & Admin Approvals:** Regular band members can submit out-of-pocket expenses or cash contributions into a `pending` approval queue (and edit/withdraw pending items); Band Admins review, approve, or reject submissions with optional notes.
+- **Out-of-Pocket Member Reimbursements:** Automatically calculate per-member cash contributed, out-of-pocket spend, reimbursable totals, payouts, and remaining owed balances, with 1-click "Settle Up / Reimburse" payouts.
+- **Event Linking & Show P&L:** Optionally attach ledger entries to specific `Event` records (`ondelete="SET NULL"`) to view net profit/loss per show without breaking history if a gig is deleted.
+- **Non-Destructive Module Toggle & Backup Integration:** Enforces `require_module("ledger")` (`403` when disabled) with lazy-loaded frontend routing and includes `ledger_entries` in JSON backup export/import snapshots regardless of toggle state.
+
+---
+
 ## Planned Milestones
 
-### v1.2.0 — Module 1: Band Fund & Member Reimbursement Ledger *(Next)*
-Optional financial tracking (`ledger` module) isolated under `app/modules/ledger/`:
-- **Shared Band Fund Ledger:** Track door guarantees, merch cuts, rehearsal space rent, promo costs, and member cash contributions using integer-cent precision.
-- **Out-of-Pocket Member Reimbursements:** Log expenses paid personally by bandmates, calculate per-member owed balances automatically, and record "Settle Up / Reimburse" payouts.
-- **Event Linking:** Optionally attach ledger entries to specific `Event` records (`ondelete="SET NULL"`) to see net profit/loss per show.
-- **Backup Integration:** Include `ledger_entries` in JSON export/import snapshots.
-
-### v1.3.0 — Module 2: Merch Inventory & Show Sales
-Optional inventory and show-night tallying (`merch` module) isolated under `app/modules/merch/`:
-- **Catalog & Variant Tracking:** Manage shirts, vinyl/CDs/tapes, patches, and stickers with per-size/variant stock counts, unit cost, and sale price.
-- **Show Night Tally Mode:** Fast mobile-friendly counter to log items sold at a gig and decrement inventory automatically.
-- **Optional Ledger Sync:** When the `ledger` module is also enabled, optionally post net show merch revenue directly into the Band Fund.
-
-### v1.4.0 — Module 3: DIY Rolodex & Scene Networking
+### v1.3.0 — Module 2: DIY Rolodex & Scene Networking *(Next)*
 Optional booking, contact, and regional scene discovery tools (`rolodex` module) isolated under `app/modules/rolodex/`:
 - **Band Contact Rolodex:** Private directory for promoters, talent buyers, sound engineers, photographers, press, and sister bands tagged by city, state, and genre.
 - **Regional Scene & Bill-Building Finder:** Filter contacts and local bands by city/market to assemble multi-band bills when routing out-of-town shows.
 - **Outreach Tracker:** Track booking pitch status (`Not Contacted`, `Reached Out`, `Follow Up`, `Confirmed`) linked to target cities or venues.
+
+### v1.4.0 — Module 3: Merch Inventory & Show Sales
+Optional inventory and show-night tallying (`merch` module) isolated under `app/modules/merch/`:
+- **Catalog & Variant Tracking:** Manage shirts, vinyl/CDs/tapes, patches, and stickers with per-size/variant stock counts, unit cost, and sale price.
+- **Show Night Tally Mode:** Fast mobile-friendly counter to log items sold at a gig and decrement inventory automatically.
+- **Optional Ledger Sync:** When the `ledger` module is also enabled, optionally post net show merch revenue directly into the Band Fund.
 
 ### v1.5.0 — Module 4: Short Tour Planner & Day Sheets
 Optional multi-day run organization (`tour` module) aggregating existing `Event`, `Venue`, `Setlist`, and `Rolodex` data:
