@@ -6,6 +6,7 @@ from app.config import settings
 from app.database import Base
 import app.models  # noqa: F401 - ensures all core models register on Base.metadata
 import app.modules.ledger.models  # noqa: F401 - ensures ledger module tables register on Base.metadata
+import app.modules.rolodex.models  # noqa: F401 - ensures rolodex module tables register on Base.metadata
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.resolved_database_url)

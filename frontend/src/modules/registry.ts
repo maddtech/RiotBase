@@ -44,11 +44,12 @@ export const MODULE_REGISTRY: BandModuleDefinition[] = [
     name: "DIY Rolodex & Scene Networking",
     shortLabel: "Rolodex",
     description:
-      "Private directory of promoters, sound engineers, photographers, and sister bands with booking outreach tracking.",
+      "Private directory of promoters, talent buyers, sound engineers, photographers, press, and sister bands with regional bill-building and booking outreach tracking.",
     to: "/rolodex",
     plannedVersion: "v1.3.0",
-    available: false,
+    available: true,
     icon: BookUser,
+    component: React.lazy(() => import("./rolodex/RolodexPage")),
   },
   {
     key: "merch",

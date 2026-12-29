@@ -176,6 +176,8 @@ export interface BandImportResult {
     blackouts: number;
     skipped_blackouts: number;
     ledger_entries?: number;
+    rolodex_contacts?: number;
+    rolodex_outreach?: number;
   };
 }
 
