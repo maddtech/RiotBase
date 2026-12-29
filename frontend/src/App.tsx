@@ -5,9 +5,9 @@ import {
   NavLink,
   Outlet,
   Route,
-  Routes,
   useLocation,
 } from "react-router-dom";
+import { SentryRoutes } from "./instrument";
 import {
   Calendar,
   LayoutDashboard,
@@ -480,7 +480,7 @@ export default function App() {
   return (
     <AppProvider>
       <BrowserRouter>
-        <Routes>
+        <SentryRoutes>
           <Route path="/setup" element={<SetupGuard />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/join/:token" element={<JoinInvitePage />} />
@@ -514,7 +514,7 @@ export default function App() {
             )}
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
-        </Routes>
+        </SentryRoutes>
       </BrowserRouter>
     </AppProvider>
   );
