@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import * as Sentry from "@sentry/react";
 import {
   api,
   clearToken,
@@ -47,16 +48,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       if (sysStatus.initialized && getToken()) {
         const [me, myBands] = await Promise.all([api.getMe(), api.listBands()]);
         setUser(me);
+        Sentry.setUser({
+          id: me.id,
+          email: me.email,
+          username: me.display_name,
+        });
         setBands(myBands);
         if (myBands.length > 0 && !myBands.some((b) => b.id === activeBandId)) {
           setActiveBandId(myBands[0].id);
         }
       } else {
         setUser(null);
+        Sentry.setUser(null);
         setBands([]);
       }
     } catch {
       setUser(null);
+      Sentry.setUser(null);
       setBands([]);
     } finally {
       setLoading(false);
@@ -67,6 +75,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     clearToken();
     localStorage.removeItem(ACTIVE_BAND_KEY);
     setUser(null);
+    Sentry.setUser(null);
     setBands([]);
     setActiveBandIdState(null);
   };

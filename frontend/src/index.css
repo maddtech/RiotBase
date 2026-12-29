@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/* Keep Sentry's floating Feedback button above RiotBase's mobile bottom quick-nav bar */
+#sentry-feedback {
+  --page-margin: 16px;
+}
+
+@media (max-width: 767px) {
+  #sentry-feedback {
+    --page-margin: 72px 16px 76px 16px;
+  }
+}
