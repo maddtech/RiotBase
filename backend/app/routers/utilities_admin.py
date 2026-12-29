@@ -46,6 +46,11 @@ from app.modules.rolodex.backup import (
     wipe_band_rolodex,
 )
 from app.security import generate_one_time_token
+from app.services.admin_settings_backup import (
+    apply_instance_settings_restore,
+    build_instance_settings_backup,
+    extract_instance_settings_payload,
+)
 from app.services.mailer import get_smtp_config, send_email_if_configured
 
 router = APIRouter(prefix="/api/v1", tags=["ical-backup-and-admin"])
@@ -1039,3 +1044,101 @@ def send_test_smtp(
             detail="SMTP test failed. Verify host, port, credentials, and sender address.",
         )
     return {"status": "sent"}
+
+
+class InstanceSettingsExportRequest(BaseModel):
+    include_secrets: bool = True
+    passphrase: str | None = None
+
+
+class InstanceSettingsPreviewRequest(BaseModel):
+    data: dict[str, Any]
+    passphrase: str | None = None
+
+
+class InstanceSettingsPreviewOut(BaseModel):
+    exported_at_utc: str | None
+    encrypted: bool
+    includes_secrets: bool
+    allow_public_signup: bool | None
+    has_google_places_key: bool
+    smtp_host: str | None
+    smtp_port: int | None
+    smtp_user: str | None
+    has_smtp_pass: bool
+    smtp_from: str | None
+
+
+class InstanceSettingsImportRequest(BaseModel):
+    data: dict[str, Any]
+    passphrase: str | None = None
+    preserve_existing_secrets: bool = True
+
+
+class InstanceSettingsImportOut(BaseModel):
+    status: str
+    restored_fields: list[str]
+    preserved_secrets: list[str]
+    settings: InstanceSettingsOut
+
+
+@router.post("/admin/settings/export")
+def export_admin_settings_backup(
+    payload: InstanceSettingsExportRequest,
+    response: Response,
+    admin: User = Depends(require_instance_admin),
+    inst: InstanceSettings = Depends(get_instance_settings),
+):
+    response.headers["Cache-Control"] = "no-store"
+    return build_instance_settings_backup(
+        inst,
+        include_secrets=payload.include_secrets,
+        passphrase=payload.passphrase,
+    )
+
+
+@router.post("/admin/settings/import/preview", response_model=InstanceSettingsPreviewOut)
+def preview_admin_settings_backup(
+    payload: InstanceSettingsPreviewRequest,
+    admin: User = Depends(require_instance_admin),
+):
+    meta, normalized = extract_instance_settings_payload(
+        payload.data, passphrase=payload.passphrase
+    )
+    return InstanceSettingsPreviewOut(
+        exported_at_utc=meta["exported_at_utc"],
+        encrypted=meta["encrypted"],
+        includes_secrets=meta["includes_secrets"],
+        allow_public_signup=normalized.get("allow_public_signup"),
+        has_google_places_key=bool(normalized.get("google_places_api_key")),
+        smtp_host=normalized.get("smtp_host"),
+        smtp_port=normalized.get("smtp_port"),
+        smtp_user=normalized.get("smtp_user"),
+        has_smtp_pass=bool(normalized.get("smtp_pass")),
+        smtp_from=normalized.get("smtp_from"),
+    )
+
+
+@router.post("/admin/settings/import", response_model=InstanceSettingsImportOut)
+def import_admin_settings_backup(
+    payload: InstanceSettingsImportRequest,
+    admin: User = Depends(require_instance_admin),
+    inst: InstanceSettings = Depends(get_instance_settings),
+    db: Session = Depends(get_db),
+):
+    _, normalized = extract_instance_settings_payload(
+        payload.data, passphrase=payload.passphrase
+    )
+    restored_fields, preserved_secrets = apply_instance_settings_restore(
+        inst,
+        normalized,
+        preserve_existing_secrets=payload.preserve_existing_secrets,
+    )
+    db.commit()
+    db.refresh(inst)
+    return InstanceSettingsImportOut(
+        status="ok",
+        restored_fields=restored_fields,
+        preserved_secrets=preserved_secrets,
+        settings=get_admin_settings(admin=admin, inst=inst),
+    )

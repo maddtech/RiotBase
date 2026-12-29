@@ -165,6 +165,26 @@ export interface AdminSettings {
   smtp_from: string | null;
 }
 
+export interface AdminSettingsBackupPreview {
+  exported_at_utc: string | null;
+  encrypted: boolean;
+  includes_secrets: boolean;
+  allow_public_signup: boolean | null;
+  has_google_places_key: boolean;
+  smtp_host: string | null;
+  smtp_port: number | null;
+  smtp_user: string | null;
+  has_smtp_pass: boolean;
+  smtp_from: string | null;
+}
+
+export interface AdminSettingsImportResult {
+  status: string;
+  restored_fields: string[];
+  preserved_secrets: string[];
+  settings: AdminSettings;
+}
+
 export interface BandImportResult {
   status: string;
   mode: "merge" | "replace";
@@ -519,6 +539,34 @@ export const api = {
   }) => request<AdminSettings>("/admin/settings", { method: "PATCH", body: JSON.stringify(data) }),
 
   testSmtp: () => request<{ status: string }>("/admin/settings/test-smtp", { method: "POST" }),
+
+  exportAdminSettingsBackup: (payload: {
+    include_secrets: boolean;
+    passphrase?: string;
+  }) =>
+    request<Record<string, unknown>>("/admin/settings/export", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  previewAdminSettingsBackup: (payload: {
+    data: Record<string, unknown>;
+    passphrase?: string;
+  }) =>
+    request<AdminSettingsBackupPreview>("/admin/settings/import/preview", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  importAdminSettingsBackup: (payload: {
+    data: Record<string, unknown>;
+    passphrase?: string;
+    preserve_existing_secrets: boolean;
+  }) =>
+    request<AdminSettingsImportResult>("/admin/settings/import", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
   updateEvent: (
     bandId: string,

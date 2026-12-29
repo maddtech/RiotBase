@@ -44,15 +44,14 @@ Optional financial tracking (`ledger` module) isolated under `app/modules/ledger
 
 ---
 
-## In Progress (`feature/band-rolodex`)
-
-### v1.3.0 — Module 2: DIY Rolodex & Scene Networking _(Implemented — Ready for Merge)_
+### v1.3.0 — Module 2: DIY Rolodex & Scene Networking
 
 Optional booking, contact, and regional scene discovery tools (`rolodex` module) isolated under `app/modules/rolodex/` and `frontend/src/modules/rolodex/`:
 
 - **Band Contact Rolodex:** Private directory for promoters, talent buyers, sound engineers, photographers, press, and sister bands tagged by city, state, genre, preferred contact method, draw estimate, venue links, favorites, and CSV export.
 - **Regional Scene & Bill-Building Finder:** Filter contacts, saved venues, and local sister bands by city/market and genre to assemble multi-band bills, copy pitch summaries, and launch outreach when routing out-of-town shows.
 - **Outreach Tracker & Backup Integration:** Track booking pitch status (`Not Contacted`, `Reached Out`, `Follow Up`, `Confirmed`, `Passed / Declined`) with follow-up due alerts linked to contacts, venues, and calendar events (`ondelete="SET NULL"`), enforced via `require_module("rolodex")` with lazy-loaded UI and full JSON backup export/import support.
+- **Instance Admin Settings Backup & Restore:** Export and restore `InstanceSettings` (public signup, Google Places BYOK API key, and SMTP credentials) separately from band-level backups, with optional passphrase encryption (`PBKDF2-HMAC-SHA256` + Fernet), redacted preview, and secret preservation.
 
 ---
 
@@ -77,7 +76,6 @@ Optional multi-day run organization (`tour` module) aggregating existing `Event`
 
 ## Infrastructure & Repository Backlog
 
-- **Instance Admin Settings Backup/Restore:** Export and restore `InstanceSettings` (SMTP and BYOK API keys) separately from band-level backups.
 - **Reverse Proxy & HTTPS Deployment Docs:** Add tested Caddyfile and Nginx Proxy Manager examples to `README.md` for external iCal feed syncing over HTTPS.
 - **Automated Backup Script (`scripts/backup.sh`):** Bundle SQLite `.backup()` hot snapshots and `/data/uploads/` archival into a single cron-friendly host script.
 - **Screenshots & Demo Media:** Add UI screenshots (`docs/screenshots/`) to `README.md`.
