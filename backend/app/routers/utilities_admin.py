@@ -39,6 +39,12 @@ from app.modules.ledger.backup import (
     import_band_ledger_entries,
     wipe_band_ledger_entries,
 )
+from app.modules.rolodex.backup import (
+    export_band_rolodex_contacts,
+    export_band_rolodex_outreach,
+    import_band_rolodex,
+    wipe_band_rolodex,
+)
 from app.security import generate_one_time_token
 from app.services.mailer import get_smtp_config, send_email_if_configured
 
@@ -244,6 +250,8 @@ def export_band_backup(
             for b in blackouts
         ],
         "ledger_entries": export_band_ledger_entries(db, band.id),
+        "rolodex_contacts": export_band_rolodex_contacts(db, band.id),
+        "rolodex_outreach": export_band_rolodex_outreach(db, band.id),
     }
     return payload
 
@@ -334,11 +342,20 @@ def import_band_backup(
     db: Session = Depends(get_db),
 ):
     data = payload.data
-    sections = ("songs", "setlists", "venues", "events", "blackouts", "ledger_entries")
+    sections = (
+        "songs",
+        "setlists",
+        "venues",
+        "events",
+        "blackouts",
+        "ledger_entries",
+        "rolodex_contacts",
+        "rolodex_outreach",
+    )
     if not any(isinstance(data.get(sec), list) for sec in sections):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Backup payload must include at least one list section (songs, setlists, venues, events, blackouts, or ledger_entries).",
+            detail="Backup payload must include at least one list section (songs, setlists, venues, events, blackouts, ledger_entries, rolodex_contacts, or rolodex_outreach).",
         )
     for sec in sections:
         val = data.get(sec)
@@ -378,6 +395,7 @@ def import_band_backup(
 
         # Wipe existing band-scoped records in replace mode
         if payload.mode == "replace":
+            wipe_band_rolodex(db, band.id)
             wipe_band_ledger_entries(db, band.id)
             db.query(Event).filter(Event.band_id == band.id).delete(synchronize_session=False)
             setlist_ids = [
@@ -803,6 +821,19 @@ def import_band_backup(
             band_member_user_ids=band_member_user_ids,
         )
 
+        # 7. Optional DIY Rolodex Contacts & Outreach (preserved regardless of toggle state)
+        rolodex_contacts_count, rolodex_outreach_count = import_band_rolodex(
+            db=db,
+            band=band,
+            raw_contacts=data.get("rolodex_contacts") or [],
+            raw_outreach=data.get("rolodex_outreach") or [],
+            mode=payload.mode,
+            venue_id_map=venue_id_map,
+            event_id_map=event_id_map,
+            valid_band_event_ids=valid_band_event_ids,
+            band_member_user_ids=band_member_user_ids,
+        )
+
         db.commit()
     except HTTPException:
         db.rollback()
@@ -825,6 +856,8 @@ def import_band_backup(
             "blackouts": blackouts_count,
             "skipped_blackouts": skipped_blackouts,
             "ledger_entries": ledger_entries_count,
+            "rolodex_contacts": rolodex_contacts_count,
+            "rolodex_outreach": rolodex_outreach_count,
         },
     }
 

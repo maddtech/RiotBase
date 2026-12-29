@@ -5,9 +5,10 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.modules.ledger import router as ledger_router
+from app.modules.rolodex import router as rolodex_router
 from app.routers import auth, bands, calendar_venues, songs_setlists, utilities_admin
 
-app = FastAPI(title=settings.APP_NAME, version="1.2.0")
+app = FastAPI(title=settings.APP_NAME, version="1.3.0")
 
 app.include_router(auth.router)
 app.include_router(bands.router)
@@ -15,6 +16,7 @@ app.include_router(songs_setlists.router)
 app.include_router(calendar_venues.router)
 app.include_router(utilities_admin.router)
 app.include_router(ledger_router)
+app.include_router(rolodex_router)
 
 @app.get("/api/v1/health")
 def health_check():

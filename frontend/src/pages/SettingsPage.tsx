@@ -178,10 +178,12 @@ export const SettingsPage: React.FC = () => {
         "events",
         "blackouts",
         "ledger_entries",
+        "rolodex_contacts",
+        "rolodex_outreach",
       ].some((k) => Array.isArray(parsed[k]));
       if (!hasKnownSection) {
         throw new Error(
-          "File does not contain valid RiotBase backup sections (songs, setlists, venues, events, blackouts, or ledger_entries).",
+          "File does not contain valid RiotBase backup sections (songs, setlists, venues, events, blackouts, ledger_entries, or rolodex data).",
         );
       }
       setImportRaw(parsed);
@@ -482,6 +484,10 @@ export const SettingsPage: React.FC = () => {
                 {importResult.counts.blackouts} blackouts
                 {typeof importResult.counts.ledger_entries === "number" &&
                   `, ${importResult.counts.ledger_entries} ledger entries`}
+                {typeof importResult.counts.rolodex_contacts === "number" &&
+                  `, ${importResult.counts.rolodex_contacts} rolodex contacts`}
+                {typeof importResult.counts.rolodex_outreach === "number" &&
+                  `, ${importResult.counts.rolodex_outreach} outreach pitches`}
                 {importResult.counts.skipped_blackouts > 0 &&
                   ` (${importResult.counts.skipped_blackouts} blackouts skipped — user not in band)`}
               </div>
@@ -516,7 +522,7 @@ export const SettingsPage: React.FC = () => {
               </div>
 
               {/* Record Count Preview Pills */}
-              <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                 {[
                   { label: "Songs", count: importRaw.songs?.length ?? 0 },
                   { label: "Setlists", count: importRaw.setlists?.length ?? 0 },
@@ -529,6 +535,14 @@ export const SettingsPage: React.FC = () => {
                   {
                     label: "Ledger",
                     count: importRaw.ledger_entries?.length ?? 0,
+                  },
+                  {
+                    label: "Contacts",
+                    count: importRaw.rolodex_contacts?.length ?? 0,
+                  },
+                  {
+                    label: "Outreach",
+                    count: importRaw.rolodex_outreach?.length ?? 0,
                   },
                 ].map((stat) => (
                   <div

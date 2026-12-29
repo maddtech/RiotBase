@@ -9,6 +9,7 @@ All releases preserve backward compatibility with existing SQLite (`/data/app.db
 ## Released
 
 ### v1.0.0 — Core Band Operations
+
 - Multi-band & role-based access (`Admin` / `Member`), invite onboarding, and one-time password resets
 - Timezone-aware gig & rehearsal calendar with load-in/soundcheck schedules and member blackout conflict alerts
 - Cascading venue lookup (Local DB -> MusicBrainz / OpenStreetMap -> optional Google Places BYOK) with private band notes
@@ -16,10 +17,12 @@ All releases preserve backward compatibility with existing SQLite (`/data/app.db
 - Outbound rotatable `.ics` iCal subscription feeds and optional BYOK SMTP reminders
 
 ### v1.0.1 — Band Data Portability
+
 - JSON backup import endpoint (`POST /api/v1/bands/{band_id}/import`) with Merge/Upsert and Replace modes
 - Pre-import JSON file parser and record-count preview UI in Settings
 
 ### v1.1.0 — Core UX Polish & Module Foundation
+
 - **Responsive Navigation:** Collapsible desktop sidebar, mobile slide-out drawer, and fixed 4-tab mobile quick-nav bar
 - **Event Flyer Attachments:** Upload, preview, and download show flyers (`JPG`, `PNG`, `WebP`) with Pillow validation/sanitization on Event records, persisted in `/data/uploads/flyers/{band_id}/` and referenced in JSON backups
 - **Band Module Toggle Framework:**
@@ -29,10 +32,10 @@ All releases preserve backward compatibility with existing SQLite (`/data/app.db
 
 ---
 
-## In Progress (`feature/band-ledger`)
+### v1.2.0 — Module 1: Band Fund & Member Reimbursement Ledger
 
-### v1.2.0 — Module 1: Band Fund & Member Reimbursement Ledger *(Implemented — Ready for Merge)*
 Optional financial tracking (`ledger` module) isolated under `app/modules/ledger/` and `frontend/src/modules/ledger/`:
+
 - **Shared Band Fund Ledger:** Track band income (door guarantees, merch cuts, tips), direct band fund expenses (rehearsal space rent, promo costs), member cash contributions, and category budget breakdowns using integer-cent precision, with searchable/filterable entries and CSV export.
 - **Member Expense Submissions & Admin Approvals:** Regular band members can submit out-of-pocket expenses or cash contributions into a `pending` approval queue (and edit/withdraw pending items); Band Admins review, approve, or reject submissions with optional notes.
 - **Out-of-Pocket Member Reimbursements:** Automatically calculate per-member cash contributed, out-of-pocket spend, reimbursable totals, payouts, and remaining owed balances, with 1-click "Settle Up / Reimburse" payouts.
@@ -41,22 +44,32 @@ Optional financial tracking (`ledger` module) isolated under `app/modules/ledger
 
 ---
 
+## In Progress (`feature/band-rolodex`)
+
+### v1.3.0 — Module 2: DIY Rolodex & Scene Networking _(Implemented — Ready for Merge)_
+
+Optional booking, contact, and regional scene discovery tools (`rolodex` module) isolated under `app/modules/rolodex/` and `frontend/src/modules/rolodex/`:
+
+- **Band Contact Rolodex:** Private directory for promoters, talent buyers, sound engineers, photographers, press, and sister bands tagged by city, state, genre, preferred contact method, draw estimate, venue links, favorites, and CSV export.
+- **Regional Scene & Bill-Building Finder:** Filter contacts, saved venues, and local sister bands by city/market and genre to assemble multi-band bills, copy pitch summaries, and launch outreach when routing out-of-town shows.
+- **Outreach Tracker & Backup Integration:** Track booking pitch status (`Not Contacted`, `Reached Out`, `Follow Up`, `Confirmed`, `Passed / Declined`) with follow-up due alerts linked to contacts, venues, and calendar events (`ondelete="SET NULL"`), enforced via `require_module("rolodex")` with lazy-loaded UI and full JSON backup export/import support.
+
+---
+
 ## Planned Milestones
 
-### v1.3.0 — Module 2: DIY Rolodex & Scene Networking *(Next)*
-Optional booking, contact, and regional scene discovery tools (`rolodex` module) isolated under `app/modules/rolodex/`:
-- **Band Contact Rolodex:** Private directory for promoters, talent buyers, sound engineers, photographers, press, and sister bands tagged by city, state, and genre.
-- **Regional Scene & Bill-Building Finder:** Filter contacts and local bands by city/market to assemble multi-band bills when routing out-of-town shows.
-- **Outreach Tracker:** Track booking pitch status (`Not Contacted`, `Reached Out`, `Follow Up`, `Confirmed`) linked to target cities or venues.
+### v1.4.0 — Module 3: Merch Inventory & Show Sales _(Next)_
 
-### v1.4.0 — Module 3: Merch Inventory & Show Sales
 Optional inventory and show-night tallying (`merch` module) isolated under `app/modules/merch/`:
+
 - **Catalog & Variant Tracking:** Manage shirts, vinyl/CDs/tapes, patches, and stickers with per-size/variant stock counts, unit cost, and sale price.
 - **Show Night Tally Mode:** Fast mobile-friendly counter to log items sold at a gig and decrement inventory automatically.
 - **Optional Ledger Sync:** When the `ledger` module is also enabled, optionally post net show merch revenue directly into the Band Fund.
 
 ### v1.5.0 — Module 4: Short Tour Planner & Day Sheets
+
 Optional multi-day run organization (`tour` module) aggregating existing `Event`, `Venue`, `Setlist`, and `Rolodex` data:
+
 - **Tour Run Grouping:** Group consecutive gig `Event` records into a named weekend or regional tour run with mileage/drive-time estimates and lodging notes.
 - **Printable & Mobile Day Sheets:** Auto-generate clean daily itineraries combining venue address, load-in/soundcheck/set times, assigned setlist, promoter contact info, and payout terms.
 
@@ -69,6 +82,7 @@ Optional multi-day run organization (`tour` module) aggregating existing `Event`
 - **Automated Backup Script (`scripts/backup.sh`):** Bundle SQLite `.backup()` hot snapshots and `/data/uploads/` archival into a single cron-friendly host script.
 - **Screenshots & Demo Media:** Add UI screenshots (`docs/screenshots/`) to `README.md`.
 - **Proxmox LXC SSH Key & Hardening:** Configure dedicated Ed25519 SSH keys and disable password authentication on the production LXC host.
+- \*\*Add Version Number to settings page and login\register pages, small font torward the bottom of the page\modal.
 
 ---
 

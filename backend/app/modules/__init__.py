@@ -23,9 +23,9 @@ MODULE_CATALOG: tuple[ModuleDefinition, ...] = (
     ModuleDefinition(
         key="rolodex",
         name="DIY Rolodex & Scene Networking",
-        description="Private directory of promoters, sound engineers, photographers, and sister bands with booking outreach tracking.",
+        description="Private directory of promoters, talent buyers, sound engineers, photographers, press, and sister bands with regional bill-building and booking outreach tracking.",
         planned_version="v1.3.0",
-        available=False,
+        available=True,
     ),
     ModuleDefinition(
         key="merch",
