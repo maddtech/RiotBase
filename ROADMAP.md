@@ -64,7 +64,7 @@ Optional multi-day run organization (`tour` module) aggregating existing `Event`
 
 ## Infrastructure & Repository Backlog
 
-- **Instance Admin Settings Backup/Restore:** Export and restore `InstanceSettings` (SMTP and BYOK API keys) separately from band-level backups.
+- **Instance Admin Settings Backup/Restore *(Implemented on `feature/admin-settings-backup`)*:** Export and restore `InstanceSettings` (public signup, SMTP, and BYOK API keys) separately from band-level backups, with optional passphrase encryption (PBKDF2-HMAC-SHA256 + Fernet), redacted preview, and secret preservation.
 - **Reverse Proxy & HTTPS Deployment Docs:** Add tested Caddyfile and Nginx Proxy Manager examples to `README.md` for external iCal feed syncing over HTTPS.
 - **Automated Backup Script (`scripts/backup.sh`):** Bundle SQLite `.backup()` hot snapshots and `/data/uploads/` archival into a single cron-friendly host script.
 - **Screenshots & Demo Media:** Add UI screenshots (`docs/screenshots/`) to `README.md`.
