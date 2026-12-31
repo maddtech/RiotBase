@@ -32,7 +32,12 @@ if STATIC_DIR.exists():
     async def serve_spa(full_path: str):
         if full_path.startswith("api/"):
             raise HTTPException(status_code=404, detail="API route not found")
-        candidate = STATIC_DIR / full_path
-        if candidate.is_file():
-            return FileResponse(candidate)
+        # full_path is untrusted: "../" segments or a leading "/" can escape STATIC_DIR,
+        # so only serve files whose fully resolved path is still inside it.
+        try:
+            candidate = (STATIC_DIR / full_path).resolve()
+            if candidate.is_relative_to(STATIC_DIR) and candidate.is_file():
+                return FileResponse(candidate)
+        except (OSError, ValueError):
+            pass  # Malformed paths (null bytes, overlong names) fall through to the SPA
         return FileResponse(STATIC_DIR / "index.html")
