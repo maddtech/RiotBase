@@ -84,6 +84,16 @@ Optional multi-day run organization (`tour` module) aggregating existing `Event`
 
 ---
 
+### Backlog / UI & Quality of Life (Post-v1.3.0)
+
+- [ ] **Dynamic Page Titles & Browser Tab Branding**
+  - Replace the default `frontend` fallback `<title>` in `index.html` with `RiotBase`.
+  - Add a reusable `useDocumentTitle` hook so each route updates the browser tab dynamically (e.g., `Dashboard | RiotBase`, `Gigs | RiotBase`, `Settings | RiotBase`).
+- [ ] **About & Version Info Section (Sync & Settings)**
+  - Inject the running version dynamically from `package.json` (currently `v1.3.0`) via `vite.config.ts` so it stays in sync on future releases.
+  - Add a link to the GitHub Roadmap (`https://github.com/maddtech/RiotBase/blob/main/ROADMAP.md`) opening in a new tab.
+  - Add a link to `https://maddoxtech.com` opening in a new tab.
+
 ## Architectural Guardrails for Modules
 
 1. **Upfront Additive Migrations:** All module tables are created via standard Alembic migrations regardless of whether a module is currently enabled.

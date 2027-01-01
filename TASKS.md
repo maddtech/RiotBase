@@ -41,6 +41,13 @@
 - [ ] Add Reverse Proxy instructions for proxmox LXC\Docker Installs.
 - [ ] Space out "Stage View" layout for better view on mobile.
 - [ ] Add Application Version to login\register page and on the settings page as well.
+- [ ] **Dynamic Page Titles & Browser Tab Branding**
+  - Replace the default `frontend` fallback `<title>` in `index.html` with `RiotBase`.
+  - Add a reusable `useDocumentTitle` hook so each route updates the browser tab dynamically (e.g., `Dashboard | RiotBase`, `Gigs | RiotBase`, `Settings | RiotBase`).
+- [ ] **About & Version Info Section (Sync & Settings)**
+  - Inject the running version dynamically from `package.json` (currently `v1.3.0`) via `vite.config.ts` so it stays in sync on future releases.
+  - Add a link to the GitHub Roadmap (`https://github.com/maddtech/RiotBase/blob/main/ROADMAP.md`) opening in a new tab.
+  - Add a link to `https://maddoxtech.com` opening in a new tab.
 
 ## Bug Fixes
 
