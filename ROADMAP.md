@@ -53,6 +53,13 @@ Optional booking, contact, and regional scene discovery tools (`rolodex` module)
 - **Outreach Tracker & Backup Integration:** Track booking pitch status (`Not Contacted`, `Reached Out`, `Follow Up`, `Confirmed`, `Passed / Declined`) with follow-up due alerts linked to contacts, venues, and calendar events (`ondelete="SET NULL"`), enforced via `require_module("rolodex")` with lazy-loaded UI and full JSON backup export/import support.
 - **Instance Admin Settings Backup & Restore:** Export and restore `InstanceSettings` (public signup, Google Places BYOK API key, and SMTP credentials) separately from band-level backups, with optional passphrase encryption (`PBKDF2-HMAC-SHA256` + Fernet), redacted preview, and secret preservation.
 
+### v1.3.1 — Security & Deployment Fixes
+
+- **Required Secret Key:** The app and Docker Compose refuse to start when `SECRET_KEY` is missing or still a `change-me` placeholder
+- **Docker Compose Settings:** `WORKERS`, `SMTP_*`, and `GOOGLE_PLACES_API_KEY` from `.env` now reach the container
+- **Dependency Floors:** `fastapi>=0.170.0` and `starlette>=1.11.0` (CVE-2026-48710)
+- **README:** Install steps use the current release, with a security notice for v1.0.0 through v1.2.0
+
 ---
 
 ## Planned Milestones

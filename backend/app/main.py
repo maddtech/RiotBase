@@ -13,7 +13,7 @@ from app.modules.ledger import router as ledger_router
 from app.modules.rolodex import router as rolodex_router
 from app.routers import auth, bands, calendar_venues, songs_setlists, utilities_admin
 
-app = FastAPI(title=settings.APP_NAME, version="1.3.0")
+app = FastAPI(title=settings.APP_NAME, version="1.3.1")
 
 app.include_router(auth.router)
 app.include_router(bands.router)

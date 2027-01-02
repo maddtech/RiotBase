@@ -2,7 +2,7 @@ import sentry_sdk
 
 from app.config import settings
 
-DEFAULT_RELEASE = "riotbase@1.3.0"
+DEFAULT_RELEASE = "riotbase@1.3.1"
 
 
 def init_sentry() -> bool:

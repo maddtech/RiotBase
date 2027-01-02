@@ -15,7 +15,7 @@ if (dsn) {
     (import.meta.env.VITE_SENTRY_ENVIRONMENT || "").trim() ||
     (import.meta.env.DEV ? "development" : "production");
   const release =
-    (import.meta.env.VITE_SENTRY_RELEASE || "").trim() || "riotbase@1.3.0";
+    (import.meta.env.VITE_SENTRY_RELEASE || "").trim() || "riotbase@1.3.1";
 
   const parsedTracesRate = Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE);
   const tracesSampleRate = Number.isFinite(parsedTracesRate) &&

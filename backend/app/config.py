@@ -3,10 +3,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        extra="ignore",
+        validate_default=True,
+        hide_input_in_errors=True,
+    )
 
     APP_NAME: str = "Band Manager"
-    SECRET_KEY: str = "change-me-in-production"
+    # Required: signs login tokens, so there is deliberately no usable default
+    SECRET_KEY: str = ""
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
 
     # Leave blank for default SQLite inside /data/app.db
@@ -28,6 +34,18 @@ class Settings(BaseSettings):
     SENTRY_RELEASE: str | None = None
     SENTRY_TRACES_SAMPLE_RATE: float | None = None
     SENTRY_PROFILE_SESSION_SAMPLE_RATE: float | None = None
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def _require_real_secret_key(cls, value: str) -> str:
+        value = value.strip()
+        # Every placeholder ever shipped in this repo starts with "change-me"
+        if not value or value.lower().startswith("change-me"):
+            raise ValueError(
+                "SECRET_KEY is missing or still a placeholder. "
+                "Generate one with 'openssl rand -hex 32' and set it in .env."
+            )
+        return value
 
     @field_validator(
         "SENTRY_TRACES_SAMPLE_RATE",

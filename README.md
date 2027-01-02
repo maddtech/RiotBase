@@ -1,6 +1,8 @@
-# RiotBase: Band Manager (v1.1.0)
+# RiotBase: Band Manager (v1.3.1)
 
 A self-hosted, single-container band management web application built for DIY bands. Manage gigs, rehearsals, member availability blackouts, songs, setlists, venue notes, and outbound calendar feeds without relying on third-party SaaS platforms.
+
+> **Security notice:** v1.0.0 through v1.2.0 can expose server files, including the database, to anyone who can reach the app. If you run one of those versions, [update to v1.3.1](#3-updating-to-future-releases).
 
 ---
 
@@ -12,6 +14,8 @@ A self-hosted, single-container band management web application built for DIY ba
 - **Local-First Venue Directory:** Cascading venue search (Local DB -> MusicBrainz / OpenStreetMap -> optional Google Places BYOK) with private band-only notes for booking contacts, load-in logistics, and payout details.
 - **Song Repository & Setlist Builder:** Track originals and covers (BPM, key, tuning, duration, status, lyrics/notes) and assemble ordered setlists with live runtime calculation.
 - **Outbound iCal Subscription Feed (`.ics`):** Private, rotatable token-authenticated calendar feeds compatible with Apple Calendar, Google Calendar, and Outlook.
+- **Band Fund & Reimbursements (optional module):** Track income, expenses, member contributions, and payouts, with expense approvals and per-show profit and loss.
+- **DIY Rolodex & Scene Networking (optional module):** Manage booking contacts, find venues and bands by market, and track outreach follow-ups.
 - **Portability & Optional BYOK Integrations:** One-click JSON data export & import (Merge or Replace), optional per-band module toggles, zero-dependency SQLite WAL storage out of the box (with optional PostgreSQL support), and optional SMTP configuration for email reminders and self-service password resets.
 
 ---
@@ -86,7 +90,7 @@ apt update && apt upgrade -y
 apt install -y git curl ca-certificates sqlite3
 curl -fsSL https://get.docker.com | sh
 
-git clone --branch v1.1.0 https://github.com/maddtech/RiotBase.git /opt/riotbase
+git clone --branch v1.3.1 https://github.com/maddtech/RiotBase.git /opt/riotbase
 cd /opt/riotbase
 
 cat <<EOF > .env
@@ -107,6 +111,11 @@ git checkout <new-tag>
 docker compose up -d --build
 ```
 
+**Before updating to v1.3.1:**
+- [Back up your database](#backup--restore).
+- Check that `.env` has a real `SECRET_KEY`. RiotBase no longer starts if the key is missing or still a `change-me` placeholder. Setting a new key signs everyone out, but doesn't affect your data.
+- Check any `WORKERS`, `SMTP_*`, and `GOOGLE_PLACES_API_KEY` values in `.env`. Docker Compose ignored them in earlier versions and now applies them.
+
 ---
 
 ## Backup & Restore
@@ -124,7 +133,7 @@ docker compose up -d --build
 
 | Variable | Required | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `SECRET_KEY` | **Yes** | — | Secret key used to sign JWT session tokens (`openssl rand -hex 32`). |
+| `SECRET_KEY` | **Yes** | — | Secret key used to sign JWT session tokens (`openssl rand -hex 32`). The app will not start without it. |
 | `DATA_DIR` | No | `/data` | Directory where SQLite `app.db` is stored inside the container. |
 | `DATABASE_URL` | No | `sqlite:////data/app.db` | SQLAlchemy connection string (supports PostgreSQL). |
 | `WORKERS` | No | `1` | Uvicorn worker count (keep `1` for SQLite). |
