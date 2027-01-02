@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
                 name:
                   env.VITE_SENTRY_RELEASE ||
                   process.env.VITE_SENTRY_RELEASE ||
-                  "riotbase@1.3.0",
+                  "riotbase@1.3.1",
               },
             }),
           ]
